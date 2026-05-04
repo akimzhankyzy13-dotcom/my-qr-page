@@ -1,0 +1,209 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#qwrap{padding:1.5rem 0;font-family:var(--font-sans,sans-serif)}
+.quiz-header{background:#534AB7;border-radius:var(--border-radius-lg);padding:1.5rem 1.75rem;margin-bottom:1.5rem}
+.quiz-header h1{font-size:18px;font-weight:500;color:#EEEDFE;margin-bottom:4px}
+.quiz-header p{font-size:13px;color:#AFA9EC}
+.meta-row{display:flex;gap:12px;margin-top:14px}
+.meta-chip{background:rgba(255,255,255,0.12);border-radius:20px;padding:4px 12px;font-size:12px;color:#CECBF6}
+.prog-wrap{margin-bottom:1.5rem}
+.prog-bar{height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;margin-top:8px}
+.prog-fill{height:100%;background:#534AB7;border-radius:3px;transition:width 0.3s}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-tertiary)}
+.q-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem 1.5rem;margin-bottom:12px;transition:border-color 0.2s}
+.q-card.touched{border-color:#AFA9EC}
+.q-tag{display:inline-block;background:#EEEDFE;color:#3C3489;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;margin-bottom:10px}
+.q-text{font-size:15px;color:var(--color-text-primary);font-weight:500;line-height:1.55;margin-bottom:14px}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);margin-bottom:7px;cursor:pointer;transition:background 0.15s,border-color 0.15s}
+.opt:hover{background:var(--color-background-secondary);border-color:var(--color-border-secondary)}
+.opt.selected{background:#EEEDFE;border-color:#7F77DD}
+.opt.selected .opt-letter{background:#7F77DD;color:#EEEDFE}
+.opt.correct{background:#EAF3DE;border-color:#3B6D11}
+.opt.correct .opt-letter{background:#3B6D11;color:#EAF3DE}
+.opt.correct label{color:#27500A}
+.opt.wrong{background:#FCEBEB;border-color:#A32D2D}
+.opt.wrong .opt-letter{background:#A32D2D;color:#FCEBEB}
+.opt.wrong label{color:#791F1F}
+.opt.show-correct{background:#EAF3DE;border-color:#3B6D11}
+.opt.show-correct .opt-letter{background:#3B6D11;color:#EAF3DE}
+.opt.show-correct label{color:#27500A}
+.opt-letter{width:24px;height:24px;border-radius:50%;background:var(--color-background-secondary);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--color-text-secondary);flex-shrink:0;transition:background 0.15s,color 0.15s}
+.opt label{font-size:14px;color:var(--color-text-primary);cursor:pointer;line-height:1.45}
+#submit-btn{margin-top:1.5rem;padding:13px 0;font-size:15px;font-weight:500;background:#534AB7;color:#EEEDFE;border:none;border-radius:var(--border-radius-md);cursor:pointer;width:100%;transition:background 0.15s,opacity 0.15s}
+#submit-btn:hover:not(:disabled){background:#3C3489}
+#submit-btn:disabled{opacity:0.4;cursor:not-allowed}
+#result-box{display:none;border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);overflow:hidden;margin-top:1.5rem}
+.result-header{padding:1.75rem;background:#534AB7;text-align:center}
+.result-header h2{font-size:18px;font-weight:500;color:#EEEDFE;margin-bottom:6px}
+.result-header .big-score{font-size:44px;font-weight:500;color:#fff;margin:10px 0 4px}
+.result-header .pct{font-size:14px;color:#AFA9EC}
+.result-body{padding:1.25rem 1.5rem;background:var(--color-background-primary)}
+.result-msg{font-size:14px;color:var(--color-text-secondary);line-height:1.6}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:1rem}
+.stat-cell{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center}
+.stat-cell .sv{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-cell .sl{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.stat-cell.sc .sv{color:#3B6D11}
+.stat-cell.sw .sv{color:#A32D2D}
+#lock-wrap{display:none;min-height:300px;background:rgba(83,74,183,0.08);border-radius:var(--border-radius-lg);border:0.5px solid #AFA9EC;align-items:center;justify-content:center;margin-top:1rem;flex-direction:column;gap:12px;padding:2rem;text-align:center}
+#lock-wrap.show{display:flex}
+.lock-icon{width:48px;height:48px;border-radius:50%;background:#EEEDFE;display:flex;align-items:center;justify-content:center}
+.lock-icon svg{width:22px;height:22px}
+#lock-wrap h3{font-size:16px;font-weight:500;color:#3C3489}
+#lock-wrap p{font-size:13px;color:var(--color-text-secondary);max-width:280px}
+</style>
+
+<h2 class="sr-only">Vocabulary and Grammar Quiz — Foreign Language Topics</h2>
+
+<div id="qwrap">
+<div class="quiz-header">
+  <h1>Vocabulary &amp; Grammar Quiz</h1>
+  <p>Foreign Language Topics — English</p>
+  <div class="meta-row">
+    <span class="meta-chip">20 questions</span>
+    <span class="meta-chip">5 options each</span>
+    <span class="meta-chip">Single submission</span>
+  </div>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-label">
+    <span id="answered-count">0 of 20 answered</span>
+    <span id="pct-label">0%</span>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+</div>
+
+<div id="questions-container"></div>
+
+<div id="lock-wrap">
+  <div class="lock-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#534AB7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+  </div>
+  <h3>Quiz locked</h3>
+  <p>You navigated away from this tab. The quiz has been locked to ensure a single attempt. Please contact your teacher.</p>
+</div>
+
+<button id="submit-btn" disabled>Submit answers</button>
+
+<div id="result-box">
+  <div class="result-header">
+    <h2>Quiz complete</h2>
+    <div class="big-score" id="score-num"></div>
+    <div class="pct" id="score-pct"></div>
+  </div>
+  <div class="result-body">
+    <div class="stat-row">
+      <div class="stat-cell sc"><div class="sv" id="s-correct">0</div><div class="sl">correct</div></div>
+      <div class="stat-cell sw"><div class="sv" id="s-wrong">0</div><div class="sl">incorrect</div></div>
+      <div class="stat-cell"><div class="sv" id="s-grade">-</div><div class="sl">grade</div></div>
+    </div>
+    <p class="result-msg" id="score-detail" style="margin-top:1rem"></p>
+  </div>
+</div>
+</div>
+
+<script>
+const Q=[
+  {q:"Which of the following is an age-related adjective from the lesson vocabulary?",opts:["Diligent","Ageless","Thoughtful","Energetic","Confident"],ans:1},
+  {q:"Choose the sentence that correctly uses the present simple tense.",opts:["She is going to school every day.","He was walking to work at 8 am.","They go to the office every day.","We are knowing the answer.","I was studying right now."],ans:2},
+  {q:"What does the idiom 'went like clockwork' mean?",opts:["It took a very long time","It happened at exactly midnight","It involved a lot of machinery","It ran smoothly with no difficulties","It was confusing and chaotic"],ans:3},
+  {q:"Which word best describes a person who is 'between childhood and adulthood'?",opts:["Mature","Grown-up","Adolescent","Ageless","Elderly"],ans:2},
+  {q:"In the sentence 'I _____ for a job when I met her,' which tense is correct?",opts:["am looking","look","was looking","have looked","will look"],ans:2},
+  {q:"The word 'brainy' in the sentence 'She's really brainy' means:",opts:["Confused","Forgetful","Overconfident","Creative","Intelligent"],ans:4},
+  {q:"Which sentence uses the past continuous correctly?",opts:["He walked to school yesterday.","She is watching TV now.","They were playing chess when I arrived.","We go to the park every Sunday.","I have finished my homework."],ans:2},
+  {q:"What does 'to be on cloud nine' mean?",opts:["To feel confused","To be extremely happy","To be very tired","To be high up in the sky","To feel bored"],ans:1},
+  {q:"Choose the correct collocation: 'She decided to _____ a diet after the holiday.'",opts:["make","do","take","go on","have"],ans:3},
+  {q:"Which of the following is a state verb that should NOT be used in the continuous form?",opts:["Run","Talk","Know","Work","Sleep"],ans:2},
+  {q:"What is the correct comparative structure? 'A human brain weighs _____ a dolphin brain.'",opts:["more than","as much as","less than","bigger than","the most of"],ans:2},
+  {q:"In the second conditional, which sentence is grammatically correct?",opts:["If I will open the window, I see the street.","If I opened the window, I would see the street.","If I open the window, I would see the street.","If I was open the window, I see the street.","If I would open the window, I see the street."],ans:1},
+  {q:"What does 'to pick someone's brain' mean?",opts:["To confuse someone intentionally","To disagree with someone","To get help or advice from someone who knows more than you","To test someone's memory","To force someone to accept your opinion"],ans:2},
+  {q:"Which word describes someone who seems to have no particular age — neither young nor old?",opts:["Immature","Youthful","Oldish","Ageless","Underage"],ans:3},
+  {q:"Choose the correct form: 'At the moment, Matsuko _____ English in New York.'",opts:["learns","has learned","learned","is learning","will learn"],ans:3},
+  {q:"What does 'a complete shambles' mean?",opts:["A perfectly organized event","A very emotional situation","A totally disorganised and chaotic event","A quiet and peaceful gathering","A very small room"],ans:2},
+  {q:"Which option correctly completes the sentence? 'Women are generally _____ languages than men.'",opts:["more good at","best at","better at","gooder at","the best at"],ans:2},
+  {q:"Which of the following correctly describes the left side of the brain?",opts:["Intuition and abstract thinking","Language and logical thinking","Musical ability and artistic talent","Emotional memory and creativity","Spatial reasoning and drawing"],ans:1},
+  {q:"The expression 'got our wires crossed' means:",opts:["We had an electrical problem","There was a misunderstanding between us","We worked together very well","We disagreed strongly","We were both confused by the instructions"],ans:1},
+  {q:"Which sentence uses 'get' as a collocation meaning 'to become ill'?",opts:["She got a taxi home.","He got excited about the trip.","She got the flu last winter.","They got married in June.","He got a new job offer."],ans:2}
+];
+
+const L=['A','B','C','D','E'];
+const topics=['Vocabulary','Grammar','Idioms','Vocabulary','Grammar','Vocabulary','Grammar','Idioms','Collocations','Grammar','Grammar','Grammar','Idioms','Vocabulary','Grammar','Idioms','Grammar','Vocabulary','Idioms','Collocations'];
+let answered=new Array(Q.length).fill(null);
+let submitted=false,locked=false;
+
+const cont=document.getElementById('questions-container');
+
+Q.forEach((item,qi)=>{
+  const card=document.createElement('div');
+  card.className='q-card';
+  card.innerHTML=`<div class="q-tag">${topics[qi]}</div><div class="q-text">Q${qi+1}. ${item.q}</div>`;
+  item.opts.forEach((opt,oi)=>{
+    const row=document.createElement('div');
+    row.className='opt';
+    row.dataset.qi=qi;row.dataset.oi=oi;
+    row.innerHTML=`<div class="opt-letter">${L[oi]}</div><label>${opt}</label>`;
+    row.addEventListener('click',()=>{
+      if(submitted||locked)return;
+      document.querySelectorAll(`.opt[data-qi="${qi}"]`).forEach(r=>r.classList.remove('selected'));
+      row.classList.add('selected');
+      answered[qi]=oi;
+      card.classList.add('touched');
+      updateProg();
+    });
+    card.appendChild(row);
+  });
+  cont.appendChild(card);
+});
+
+function updateProg(){
+  const c=answered.filter(a=>a!==null).length;
+  document.getElementById('answered-count').textContent=`${c} of ${Q.length} answered`;
+  const p=Math.round((c/Q.length)*100);
+  document.getElementById('pct-label').textContent=p+'%';
+  document.getElementById('prog').style.width=p+'%';
+  document.getElementById('submit-btn').disabled=c<Q.length;
+}
+
+document.getElementById('submit-btn').addEventListener('click',()=>{
+  if(submitted||locked)return;
+  submitted=true;
+  document.getElementById('submit-btn').disabled=true;
+  let score=0;
+  Q.forEach((item,qi)=>{
+    const opts=document.querySelectorAll(`.opt[data-qi="${qi}"]`);
+    opts.forEach((row,oi)=>{
+      row.style.cursor='default';
+      if(oi===item.ans){
+        if(answered[qi]===oi){row.classList.add('correct');score++;}
+        else{row.classList.add('show-correct');}
+      }else if(answered[qi]===oi){row.classList.add('wrong');}
+    });
+  });
+  const rb=document.getElementById('result-box');
+  rb.style.display='block';
+  const pct=Math.round((score/Q.length)*100);
+  document.getElementById('score-num').textContent=`${score} / ${Q.length}`;
+  document.getElementById('score-pct').textContent=pct+'% correct';
+  document.getElementById('s-correct').textContent=score;
+  document.getElementById('s-wrong').textContent=Q.length-score;
+  const grade=pct>=90?'A':pct>=75?'B':pct>=60?'C':pct>=50?'D':'F';
+  document.getElementById('s-grade').textContent=grade;
+  const msg=pct>=80?'Excellent work! You have a strong command of the material.':pct>=60?'Good effort! Review the highlighted questions to strengthen your knowledge.':'Keep studying — go through the corrections above carefully.';
+  document.getElementById('score-detail').textContent=msg;
+  rb.scrollIntoView({behavior:'smooth'});
+});
+
+function lockQuiz(){
+  if(submitted)return;
+  locked=true;
+  document.getElementById('lock-wrap').classList.add('show');
+  document.getElementById('submit-btn').disabled=true;
+  document.getElementById('questions-container').style.opacity='0.4';
+  document.getElementById('questions-container').style.pointerEvents='none';
+}
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lockQuiz();});
+window.addEventListener('blur',()=>{if(!submitted)lockQuiz();});
+</script>
